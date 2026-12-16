@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#314b3d" />
+    <meta
+      name="description"
+      content="Your kitchen, at a glance. A private, local inventory from your own photos."
+    />
+    <title>The Kitchen — Your food inventory</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="inventory.js"></script>
+    <script defer src="product-photos.js"></script>
+    <script defer src="inventory-view.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a href="#inventory" class="brand"
+        ><img src="favicon.svg" alt="" width="38" height="38" /><span
+          >The Kitchen<small>A LITTLE ORDER, EVERY DAY</small></span
+        ></a
+      >
+      <div class="nav-label">YOUR KITCHEN</div>
+      <nav aria-label="Main navigation" id="navigation"></nav>
+      <div class="sidebar-note">
+        <span class="live-dot"></span>
+        <span id="storage-status">At home, on this device</span>
+        <p id="storage-note">
+          Your edits are saved in this browser. Export a backup to keep a copy.
+        </p>
+        <button class="text-button" id="export">
+          Export inventory <span aria-hidden="true">↗</span></button
+        ><button class="text-button" id="import">
+          Import backup <span aria-hidden="true">↙</span>
+        </button>
+      </div>
+      <input
+        type="file"
+        id="import-file"
+        accept="application/json,.json"
+        hidden
+      />
+      <div class="sidebar-bottom">A place for everything.</div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <span id="breadcrumb">My kitchen <span>/</span> All food</span
+        ><span class="local-label"
+          ><span class="live-dot"></span> Local & private</span
+        >
+      </header>
+      <div class="page">
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow">KNOW WHAT YOU HAVE</div>
+            <h1 id="page-title">A well-stocked little world.</h1>
+            <p id="page-subtitle">
+              Your shelves, brought together. Less searching, more cooking.
+            </p>
+          </div>
+          <div class="heading-actions">
+            <button class="button scan-trigger" hidden>Scan photos</button>
+            <button class="button primary" id="add-item">
+              <span aria-hidden="true">＋</span> Add food
+            </button>
+          </div>
+        </section>
+        <section class="migration-banner" id="migration-banner" hidden>
+          <p>This browser has edits that are not saved to disk yet.</p>
+          <div>
+            <button class="button primary" id="import-browser">
+              Import browser edits to disk
+            </button>
+            <button class="button" id="keep-disk">Keep disk inventory</button>
+          </div>
+        </section>
+        <section
+          class="stats"
+          id="stats"
+          aria-label="Inventory overview"
+        ></section>
+        <section class="photo-banner" id="photo-banner" hidden>
+          <div class="photo-stack" id="photo-stack"></div>
+          <div>
+            <h2>From your shelves to your screen</h2>
+            <p id="photo-banner-copy">
+              Scan shelf photos to keep your pantry, fridge, and freezer up to
+              date.
+            </p>
+          </div>
+          <button class="text-button" id="view-photos">
+            Explore photos <span aria-hidden="true">↗</span>
+          </button>
+        </section>
+        <section id="inventory-section" aria-label="Food inventory">
+          <div class="section-heading">
+            <div>
+              <h2 id="list-title">All food <span id="result-count"></span></h2>
+              <p id="list-description">
+                A little of everything, all in one place.
+              </p>
+            </div>
+            <div class="view-switch" aria-label="Inventory view">
+              <button id="list-view" aria-label="List view" aria-pressed="true">
+                ☰</button
+              ><button
+                id="grid-view"
+                aria-label="Grid view"
+                aria-pressed="false"
+              >
+                ▦
+              </button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <label class="search"
+              ><span aria-hidden="true">⌕</span
+              ><input
+                id="search"
+                type="search"
+                placeholder="Find a food, brand, or ingredient…"
+                aria-label="Search food"
+              /><kbd>/</kbd></label
+            ><select id="category" aria-label="Filter by category">
+              <option value="">All categories</option></select
+            ><select id="sort" aria-label="Sort inventory">
+              <option value="category">Food type</option>
+              <option value="name">Name A–Z</option>
+              <option value="location">Location</option>
+              <option value="review">Needs review first</option>
+            </select>
+          </div>
+          <div class="filter-row">
+            <div
+              id="location-filters"
+              class="chips"
+              aria-label="Filter by location"
+            ></div>
+            <label class="stock-filter"
+              ><input id="show-used" type="checkbox" /> Include used up</label
+            >
+          </div>
+          <div id="items" class="items"></div>
+          <p class="inventory-footnote">
+            A photo is a snapshot, not a live stock check. “Clear label” means
+            identifiable in the photo, not personally verified. Package counts
+            may include partly used containers. Expiry dates are unknown unless
+            you enter them.
+          </p>
+        </section>
+        <section id="photos-section" hidden>
+          <div class="section-heading">
+            <div>
+              <h2>Your kitchen, in photos</h2>
+              <p>Open a photo to see the food identified on that shelf.</p>
+            </div>
+            <button class="button scan-trigger" hidden>Scan photos</button>
+          </div>
+          <div class="photo-grid" id="photo-grid"></div>
+        </section>
+        <footer>
+          Made for your everyday kitchen.<span
+            >Photo inventory · September 6, 2026</span
+          >
+        </footer>
+      </div>
+    </main>
+    <dialog id="item-dialog">
+      <form id="item-form">
+        <div class="dialog-header">
+          <div>
+            <div class="eyebrow" id="dialog-eyebrow">A CLOSER LOOK</div>
+            <h2 id="dialog-title">Food details</h2>
+          </div>
+          <button
+            type="button"
+            class="icon-button close-dialog"
+            aria-label="Close details"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="dialog-body">
+          <div id="item-evidence"></div>
+          <div class="form-grid">
+            <label class="full"
+              >Food name<input name="name" required maxlength="150" /></label
+            ><label>Brand<input name="brand" maxlength="120" /></label
+            ><label>Category<select name="category"></select></label
+            ><label
+              >Location<select name="location">
+                <option>Pantry</option>
+                <option>Fridge</option>
+                <option>Cupboards</option>
+                <option>Freezer</option>
+                <option>Other</option>
+              </select></label
+            ><label>Shelf / spot<input name="shelf" maxlength="150" /></label
+            ><label
+              >Visible package count<input
+                name="quantity"
+                type="number"
+                min="0"
+                max="9999"
+                step="1"
+                required /></label
+            ><label
+              >Unit<input
+                name="unit"
+                required
+                maxlength="40"
+                placeholder="jars, bags, cartons…" /></label
+            ><label
+              >Identification<select name="confidence">
+                <option value="clear">Clear label / appearance</option>
+                <option value="likely">Likely — needs review</option>
+                <option value="unknown">Unidentified — needs review</option>
+                <option value="confirmed">Confirmed by me</option>
+              </select></label
+            ><label
+              >Best-before / expiry (optional)<input
+                name="expiry"
+                type="date" /></label
+            ><label class="full"
+              >Notes<textarea
+                name="notes"
+                rows="3"
+                maxlength="2000"
+              ></textarea></label
+            ><label class="checkbox-label"
+              ><input type="checkbox" name="lowStock" /> Running low</label
+            ><label class="checkbox-label"
+              ><input type="checkbox" name="used" /> Used up</label
+            ><label class="checkbox-label"
+              ><input type="checkbox" name="shopping" /> On shopping list</label
+            >
+          </div>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="button danger" id="delete-item">
+            Delete
+          </button>
+          <div>
+            <button type="button" class="button close-dialog">Cancel</button
+            ><button class="button primary" type="submit">Save changes</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="photo-dialog" class="photo-dialog">
+      <div class="dialog-header">
+        <div>
+          <div class="eyebrow">SOURCE PHOTO</div>
+          <h2 id="photo-title"></h2>
+        </div>
+        <button class="icon-button" id="close-photo" aria-label="Close photo">
+          ✕
+        </button>
+      </div>
+      <div class="photo-dialog-body">
+        <div class="source-photo-wrap">
+          <img id="source-photo" alt="" /><span id="photo-marker" hidden></span>
+        </div>
+        <div class="photo-details">
+          <p id="photo-note"></p>
+          <a id="original-photo" target="_blank" rel="noopener"
+            >Open full-size original ↗</a
+          ><button class="button primary" id="show-photo-items">
+            Show these items
+          </button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="scan-dialog" class="scan-dialog">
+      <div class="dialog-header">
+        <div>
+          <div class="eyebrow">PHOTO SCAN</div>
+          <h2 id="scan-title">Scan photos</h2>
+        </div>
+        <button class="icon-button" id="close-scan" aria-label="Close scan">
+          ✕
+        </button>
+      </div>
+      <form id="scan-form" class="dialog-body">
+        <div class="form-grid">
+          <label class="full"
+            >Photos (1–4)<input
+              name="files"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              required /></label
+          ><label
+            >Location<select name="location">
+              <option>Fridge</option>
+              <option>Pantry</option>
+              <option>Cupboards</option>
+              <option>Freezer</option>
+              <option>Other</option>
+            </select></label
+          ><label
+            >Shelf / spot (optional)<input name="shelf" maxlength="150" /></label
+          ><label
+            >Provider<select name="provider">
+              <option value="auto">Automatic</option>
+              <option value="gemini">Gemini</option>
+              <option value="anthropic">Anthropic</option>
+            </select></label
+          ><label class="checkbox-label"
+            ><input type="checkbox" name="fullCoverage" /> Covers entire
+            location</label
+          >
+        </div>
+        <p class="scan-help">
+          Photos are resized here, then sent to the chosen vision provider.
+          Nothing changes until you apply.
+        </p>
+        <button class="button primary" type="submit" id="scan-submit">
+          Scan
+        </button>
+      </form>
+      <div id="scan-review" class="dialog-body" hidden></div>
+      <p id="scan-status" class="scan-status" role="status"></p>
+      <div class="dialog-actions" id="scan-actions" hidden>
+        <button type="button" class="button" id="scan-again">Scan again</button>
+        <div>
+          <button type="button" class="button" id="scan-undo" hidden>
+            Undo applied scan</button
+          ><button type="button" class="button primary" id="scan-apply">
+            Apply selected
+          </button>
+        </div>
+      </div>
+    </dialog>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </body>
+</html>
